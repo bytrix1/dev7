@@ -1,0 +1,81 @@
+prog7 Ansible
+
+gedit hosts.ini
+
+// write this in hosts.ini
+[local]
+localhost ansible_connection=local
+
+ansible all -i hosts.ini --list-hosts
+
+ansible all -i hosts.ini -m ping
+
+gedit myplay1.yml
+
+// write this in hosts.ini
+
+- name: My first playbook
+  hosts: localhost
+  connection: local
+
+  tasks:
+    - name: Writing my 1st playbook
+      debug:
+        msg: "Ansible is a popular config management tool"
+
+ansible-playbook -i hosts.ini myplay1.yml
+
+
+mkdir -p library
+cd library
+gedit first_module.py
+
+// write this in first_module.py
+
+from ansible.module_utils.basic import AnsibleModule
+
+def walk():
+    module_args = dict(
+        name=dict(type='str', required=True)
+    )
+
+    module = AnsibleModule(argument_spec=module_args)
+
+    result = {
+        "changed": False,
+        "message": f"Congrats, {module.params['name']}!"
+    }
+
+    module.exit_json(**result)
+
+if __name__ == '__main__':
+    walk()
+
+
+cd ..
+chmod +x library/first_module.py
+
+gedit myplay2.yml
+// write this in myplay2.yml
+
+- name: Ansible with one module
+  hosts: localhost
+  gather_facts: no
+  tasks:
+    - name: welcome jashwanth
+      first_module:
+        name: "Jashwanth u have completed 7th program"
+      register: result
+
+    - name: show message
+      debug:
+        msg: "{{ result.message }}"
+
+
+ansible-playbook -i hosts.ini myplay2.yml
+
+
+
+
+
+
